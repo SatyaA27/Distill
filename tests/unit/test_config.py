@@ -1,6 +1,6 @@
 import pytest
 
-from distill import config
+from distill import config, hw
 
 
 def test_roundtrip(tmp_path):
@@ -158,7 +158,13 @@ def test_invalid_config_cli(tmp_path, monkeypatch, capsys, body, message):
     assert message in captured.err
 
 
-def test_model_list_without_config(tmp_path, monkeypatch, capsys):
+@pytest.fixture
+def fixed_machine(monkeypatch):
+    mac = hw.Machine(chip="Apple M3", mem_gb=16, disk_gb=200, engine="mlx")
+    monkeypatch.setattr(hw, "detect", lambda *a: mac)
+
+
+def test_model_list_without_config(tmp_path, monkeypatch, capsys, fixed_machine):
     from distill.cli import main
 
     monkeypatch.setenv("DISTILL_HOME", str(tmp_path))
@@ -169,7 +175,7 @@ def test_model_list_without_config(tmp_path, monkeypatch, capsys):
     assert "Model" in capsys.readouterr().out
 
 
-def test_model_list_shows_catalog_keys_without_config(tmp_path, monkeypatch, capsys):
+def test_model_list_shows_catalog_keys_without_config(tmp_path, monkeypatch, capsys, fixed_machine):
     from distill import models
     from distill.cli import main
 
