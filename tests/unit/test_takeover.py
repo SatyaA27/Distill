@@ -401,6 +401,21 @@ def test_export_writes_the_approved_run(env, fake_model, monkeypatch, tmp_path):
     assert len(done) == 1
 
 
+def test_export_reports_existing_directory_literally(env, monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    out = tmp_path / "model[backup]"
+    out.mkdir()
+    marker = out / "keep.txt"
+    marker.write_text("original")
+    monkeypatch.setattr(engine, "fuse", lambda *args: pytest.fail("unexpected export"))
+
+    result = R.invoke(app, ["export", "commit-message", "--out", out.name])
+
+    assert result.exit_code == 1
+    assert "model[backup] already exists" in Text.from_ansi(result.stderr).plain
+    assert marker.read_text() == "original"
+
+
 def test_export_without_approval_uses_latest_run(env, monkeypatch, tmp_path):
     done = []
     monkeypatch.setattr(engine, "fuse", lambda repo, adapter, to: done.append(str(adapter)))

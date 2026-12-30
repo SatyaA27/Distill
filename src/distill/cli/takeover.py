@@ -186,7 +186,7 @@ def export(
         raise typer.Exit(1)
     to = to or Path(f"{t['name']}-model")
     if to.exists():
-        out.print(f"[red]{to} already exists[/red]")
+        out.print(Text(f"{to} already exists", style="red"))
         raise typer.Exit(1)
     try:
         with busy(out, f"Writing {to}…"):
